@@ -5,170 +5,120 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HTML Viewer</title>
 <style>
-:root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0b0d12;color:#f4f6fb}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#1a2440 0,#0b0d12 55%);display:grid;place-items:center;padding:24px}
-main{width:min(860px,100%);display:grid;gap:18px}
-header{text-align:center;margin-bottom:4px}
-h1{font-size:clamp(28px,5vw,42px);letter-spacing:-1.5px;margin:0 0 8px}
-header p{margin:0;color:#a9b2c4;font-size:15px}
-.panel{background:#131722;border:1px solid #293044;border-radius:18px;padding:18px;box-shadow:0 24px 80px #0006}
-.dropzone{border:2px dashed #48536d;border-radius:14px;padding:28px 18px;text-align:center;transition:.18s;background:#171d2a}
-.dropzone.over{border-color:#8baeff;background:#202b42}
-.dropzone strong{display:block;font-size:17px;margin-bottom:6px}
-.dropzone span{display:block;color:#a9b2c4;font-size:13px}
-.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:15px}
-button,.file-button{appearance:none;border:1px solid #39445d;background:#222a3b;color:#f4f6fb;padding:10px 15px;border-radius:10px;font:600 14px/1.2 system-ui,sans-serif;cursor:pointer;transition:.15s}
-button:hover,.file-button:hover{background:#2c3850;border-color:#63749a}
-button.primary{background:#557ce9;border-color:#557ce9;color:white}
-button.primary:hover{background:#668bf3}
-input[type=file]{display:none}
-textarea{display:block;width:100%;min-height:230px;resize:vertical;margin-top:16px;padding:14px;border-radius:12px;border:1px solid #30394d;background:#0c1019;color:#e6ebf5;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;outline:none}
-textarea:focus{border-color:#6e91ef}
-.hint{color:#8e99ad;text-align:center;font-size:12px;margin:0}
-#viewer{position:fixed;inset:0;background:#fff;display:none;z-index:5}
-#preview{display:block;width:100%;height:100%;border:0;background:white}
-#toolbar{position:fixed;top:12px;right:12px;z-index:7;display:none;gap:8px;padding:8px;border-radius:13px;background:#101522dd;border:1px solid #ffffff26;backdrop-filter:blur(12px);box-shadow:0 8px 30px #0005;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-10px);transition:opacity .18s ease,transform .18s ease,visibility .18s ease}
-#toolbar.visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
-#toolbar button{padding:8px 12px;font-size:13px}
-@media(max-width:560px){body{padding:14px}.panel{padding:12px}.dropzone{padding:22px 12px}textarea{min-height:190px}}
+html,body{margin:0;min-height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,sans-serif}
+body{min-height:100vh;display:grid;place-items:center;padding:20px}
+#start{width:min(960px,100%)}
+#dropzone{border:1px dashed #454545;border-radius:10px;padding:52px;background:#050505;transition:border-color .15s,background .15s}
+#dropzone.over{border-color:#aaa;background:#0c0c0c}
+#dropLabel{display:block;text-align:center;color:#bbb;font-size:15px;margin-bottom:26px;cursor:pointer}
+#dropLabel strong{display:block;color:#fff;font-size:19px;font-weight:500;margin-bottom:8px}
+#fileInput{display:none}
+textarea{display:block;width:100%;height:340px;resize:vertical;background:#000;color:#eee;border:1px solid #292929;border-radius:5px;padding:12px;font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;outline:none}
+textarea:focus{border-color:#666}
+textarea::placeholder{color:#666}
+#loadButton{display:block;margin:12px 0 0 auto;padding:9px 16px;border:1px solid #444;border-radius:5px;background:#fff;color:#000;font-size:13px;font-weight:600;cursor:pointer}
+#loadButton:hover{background:#ddd}
+#viewer{position:fixed;inset:0;background:#fff;display:none;z-index:2}
+#preview{width:100%;height:100%;display:block;border:0;background:#fff}
+#toolbar{position:fixed;z-index:4;top:12px;right:12px;display:none;gap:6px;padding:6px;border:1px solid #333;border-radius:6px;background:#080808eF;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,visibility .15s}
+#toolbar.visible{opacity:1;visibility:visible;pointer-events:auto}
+#toolbar button{border:1px solid #444;border-radius:4px;background:#111;color:#fff;padding:7px 10px;font-size:12px;cursor:pointer}
+#toolbar button:hover{background:#292929}
+@media(max-width:700px){#dropzone{padding:28px}textarea{height:260px}}
+@media(max-width:520px){#dropzone{padding:18px}textarea{height:220px}}
 </style>
 </head>
 <body>
 <main id="start">
-  <header>
-    <h1>HTML Viewer</h1>
-    <p>Drop an HTML file, upload one, or paste your HTML code.</p>
-  </header>
-  <section class="panel">
-    <div class="dropzone" id="dropzone">
-      <strong>Drag and drop an HTML file here</strong>
-      <span>Supports .html and .htm files</span>
-      <div class="actions">
-        <label class="file-button" for="fileInput">Choose HTML file</label>
-        <input id="fileInput" type="file" accept=".html,.htm,text/html">
-      </div>
-    </div>
-    <textarea id="htmlCode" spellcheck="false" placeholder="<!doctype html>\n<html>\n  <head><title>My page</title></head>\n  <body>\n    <h1>Hello, world!</h1>\n  </body>\n</html>"></textarea>
-    <div class="actions">
-      <button class="primary" id="loadButton">Load fullscreen</button>
-      <button id="clearButton">Clear</button>
-    </div>
+  <section id="dropzone">
+    <label id="dropLabel" for="fileInput"><strong>Drop HTML file here</strong>or click to upload</label>
+    <input id="fileInput" type="file" accept=".html,.htm,text/html">
+    <textarea id="htmlCode" spellcheck="false" placeholder="Paste HTML here..."></textarea>
+    <button id="loadButton" type="button">Open</button>
   </section>
-  <p class="hint">Tip: You can also paste HTML directly into the text area with Ctrl+V.</p>
 </main>
-<div id="viewer" aria-label="HTML preview">
-  <iframe id="preview" title="HTML preview" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads"></iframe>
-</div>
+<div id="viewer"><iframe id="preview" title="HTML preview" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads"></iframe></div>
 <div id="toolbar">
-  <button id="fullscreenButton">Enter fullscreen</button>
-  <button id="reloadButton">Reload</button>
-  <button id="exitButton">Exit preview</button>
+  <button id="reloadButton" type="button">Reload</button>
+  <button id="exitButton" type="button">Exit</button>
 </div>
 <script>
-const start = document.getElementById('start');
-const dropzone = document.getElementById('dropzone');
-const fileInput = document.getElementById('fileInput');
-const htmlCode = document.getElementById('htmlCode');
-const viewer = document.getElementById('viewer');
-const preview = document.getElementById('preview');
-const toolbar = document.getElementById('toolbar');
-const fullscreenButton = document.getElementById('fullscreenButton');
-let currentHTML = '';
+const start=document.getElementById('start');
+const dropzone=document.getElementById('dropzone');
+const fileInput=document.getElementById('fileInput');
+const htmlCode=document.getElementById('htmlCode');
+const viewer=document.getElementById('viewer');
+const preview=document.getElementById('preview');
+const toolbar=document.getElementById('toolbar');
+let currentHTML='';
 
-function showPreview(source, tryFullscreen) {
-  currentHTML = source;
-  preview.srcdoc = source;
-  start.style.display = 'none';
-  viewer.style.display = 'block';
-  toolbar.style.display = 'flex';
-  if (tryFullscreen) enterFullscreen();
-}
-
-function enterFullscreen() {
-  if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-    document.documentElement.requestFullscreen().catch(() => {});
+function enterFullscreen(){
+  if(!document.fullscreenElement&&document.documentElement.requestFullscreen){
+    document.documentElement.requestFullscreen().catch(()=>{});
   }
 }
-
-function exitPreview() {
-  if (document.fullscreenElement && document.exitFullscreen) {
-    document.exitFullscreen().catch(() => {});
-  }
-  preview.srcdoc = '';
-  viewer.style.display = 'none';
-  toolbar.style.display = 'none';
-  start.style.display = 'grid';
-}
-
-async function readFile(file) {
-  if (!file) return;
-  const name = file.name || '';
-  if (name && !/\.html?$/i.test(name) && file.type !== 'text/html') {
-    alert('Please choose an .html or .htm file.');
-    return;
-  }
-  try {
-    const source = await file.text();
-    htmlCode.value = source;
-    showPreview(source, false);
-    enterFullscreen();
-  } catch (error) {
-    alert('Could not read that file.');
-  }
-}
-
-fileInput.addEventListener('change', () => {
-  const file = fileInput.files && fileInput.files[0];
+function showPreview(source){
+  currentHTML=source;
+  preview.srcdoc=source;
+  start.style.display='none';
+  viewer.style.display='block';
+  toolbar.style.display='flex';
   enterFullscreen();
-  readFile(file);
-  fileInput.value = '';
-});
-
-document.getElementById('loadButton').addEventListener('click', () => {
-  const source = htmlCode.value.trim();
-  if (!source) {
-    htmlCode.focus();
+}
+function exitPreview(){
+  if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
+  preview.srcdoc='';
+  viewer.style.display='none';
+  toolbar.style.display='none';
+  toolbar.classList.remove('visible');
+  start.style.display='block';
+}
+async function openFile(file){
+  if(!file)return;
+  if(!/\.html?$/i.test(file.name||'')&&file.type!=='text/html'){
+    alert('Please choose an HTML file.');
     return;
   }
-  showPreview(source, true);
+  try{
+    const source=await file.text();
+    htmlCode.value=source;
+    showPreview(source);
+  }catch(error){alert('Could not read that file.');}
+}
+fileInput.addEventListener('change',()=>{
+  const file=fileInput.files&&fileInput.files[0];
+  openFile(file);
+  fileInput.value='';
 });
-
-document.getElementById('clearButton').addEventListener('click', () => {
-  htmlCode.value = '';
-  htmlCode.focus();
+document.getElementById('loadButton').addEventListener('click',()=>{
+  const source=htmlCode.value.trim();
+  if(source)showPreview(source);
+  else htmlCode.focus();
 });
-
-document.getElementById('reloadButton').addEventListener('click', () => {
-  preview.srcdoc = currentHTML;
-});
-
-document.getElementById('exitButton').addEventListener('click', exitPreview);
-fullscreenButton.addEventListener('click', enterFullscreen);
-
-dropzone.addEventListener('dragover', event => {
+document.getElementById('reloadButton').addEventListener('click',()=>{preview.srcdoc=currentHTML;});
+document.getElementById('exitButton').addEventListener('click',exitPreview);
+['dragenter','dragover'].forEach(type=>dropzone.addEventListener(type,event=>{
   event.preventDefault();
   dropzone.classList.add('over');
-});
-dropzone.addEventListener('dragleave', event => {
-  if (!dropzone.contains(event.relatedTarget)) dropzone.classList.remove('over');
-});
-dropzone.addEventListener('drop', event => {
+}));
+['dragleave','drop'].forEach(type=>dropzone.addEventListener(type,event=>{
   event.preventDefault();
   dropzone.classList.remove('over');
-  const file = event.dataTransfer.files && event.dataTransfer.files[0];
-  enterFullscreen();
-  readFile(file);
+}));
+dropzone.addEventListener('drop',event=>{
+  const file=event.dataTransfer.files&&event.dataTransfer.files[0];
+  if(file)openFile(file);
+  else if(event.dataTransfer.getData('text/html')){
+    htmlCode.value=event.dataTransfer.getData('text/html');
+  }else if(event.dataTransfer.getData('text/plain')){
+    htmlCode.value=event.dataTransfer.getData('text/plain');
+  }
 });
-
-document.addEventListener('fullscreenchange', () => {
-  fullscreenButton.textContent = document.fullscreenElement ? 'Fullscreen on' : 'Enter fullscreen';
-});
-
-document.addEventListener('mousemove', event => {
-  if (viewer.style.display !== 'block') return;
-  const inRevealZone = event.clientX >= window.innerWidth - 420 && event.clientY <= 100;
-  toolbar.classList.toggle('visible', inRevealZone);
+document.addEventListener('mousemove',event=>{
+  if(viewer.style.display!=='block')return;
+  const reveal=event.clientX>=window.innerWidth-160&&event.clientY<=70;
+  toolbar.classList.toggle('visible',reveal);
 });
 </script>
 </body>
