@@ -28,9 +28,9 @@ textarea:focus{border-color:#6e91ef}
 .hint{color:#8e99ad;text-align:center;font-size:12px;margin:0}
 #viewer{position:fixed;inset:0;background:#fff;display:none;z-index:5}
 #preview{display:block;width:100%;height:100%;border:0;background:white}
-#toolbar{position:fixed;top:12px;right:12px;z-index:7;display:none;gap:8px;padding:8px;border-radius:13px;background:#101522dd;border:1px solid #ffffff26;backdrop-filter:blur(12px);box-shadow:0 8px 30px #0005}
+#toolbar{position:fixed;top:12px;right:12px;z-index:7;display:none;gap:8px;padding:8px;border-radius:13px;background:#101522dd;border:1px solid #ffffff26;backdrop-filter:blur(12px);box-shadow:0 8px 30px #0005;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-10px);transition:opacity .18s ease,transform .18s ease,visibility .18s ease}
+#toolbar.visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
 #toolbar button{padding:8px 12px;font-size:13px}
-#fullscreenNote{display:none;position:fixed;left:12px;bottom:12px;z-index:7;padding:9px 12px;border-radius:10px;background:#101522dd;color:#dbe3f4;font-size:12px;border:1px solid #ffffff26}
 @media(max-width:560px){body{padding:14px}.panel{padding:12px}.dropzone{padding:22px 12px}textarea{min-height:190px}}
 </style>
 </head>
@@ -65,7 +65,6 @@ textarea:focus{border-color:#6e91ef}
   <button id="reloadButton">Reload</button>
   <button id="exitButton">Exit preview</button>
 </div>
-<div id="fullscreenNote">Press Esc to leave browser fullscreen.</div>
 <script>
 const start = document.getElementById('start');
 const dropzone = document.getElementById('dropzone');
@@ -75,7 +74,6 @@ const viewer = document.getElementById('viewer');
 const preview = document.getElementById('preview');
 const toolbar = document.getElementById('toolbar');
 const fullscreenButton = document.getElementById('fullscreenButton');
-const fullscreenNote = document.getElementById('fullscreenNote');
 let currentHTML = '';
 
 function showPreview(source, tryFullscreen) {
@@ -84,7 +82,6 @@ function showPreview(source, tryFullscreen) {
   start.style.display = 'none';
   viewer.style.display = 'block';
   toolbar.style.display = 'flex';
-  fullscreenNote.style.display = 'block';
   if (tryFullscreen) enterFullscreen();
 }
 
@@ -101,7 +98,6 @@ function exitPreview() {
   preview.srcdoc = '';
   viewer.style.display = 'none';
   toolbar.style.display = 'none';
-  fullscreenNote.style.display = 'none';
   start.style.display = 'grid';
 }
 
@@ -169,10 +165,10 @@ document.addEventListener('fullscreenchange', () => {
   fullscreenButton.textContent = document.fullscreenElement ? 'Fullscreen on' : 'Enter fullscreen';
 });
 
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && viewer.style.display === 'block' && !document.fullscreenElement) {
-    toolbar.style.display = 'flex';
-  }
+document.addEventListener('mousemove', event => {
+  if (viewer.style.display !== 'block') return;
+  const inRevealZone = event.clientX >= window.innerWidth - 420 && event.clientY <= 100;
+  toolbar.classList.toggle('visible', inRevealZone);
 });
 </script>
 </body>
